@@ -1,0 +1,26 @@
+MySQL subqueries and common table expressions (CTEs)
+
+A subquery is a SELECT inside another query. Scalar subqueries return one value; list subqueries return one column; table subqueries are used in FROM with an alias.
+
+Scalar subquery in WHERE: employees paid more than the company average.
+SELECT employee_name, salary FROM employees WHERE salary > (SELECT AVG(salary) FROM employees);
+
+IN with a subquery: employees working in departments located in a city.
+SELECT employee_name FROM employees WHERE department_id IN (SELECT department_id FROM departments WHERE location = 'Hyderabad');
+
+EXISTS checks for related rows and often performs better than IN on large tables.
+SELECT d.department_name FROM departments d WHERE EXISTS (SELECT 1 FROM projects p WHERE p.department_id = d.department_id AND p.status = 'Active');
+NOT EXISTS finds rows without related data.
+
+Correlated subquery: refers to the outer query's row. Example: the highest-paid employee in each department.
+SELECT e.employee_name, e.salary FROM employees e WHERE e.salary = (SELECT MAX(x.salary) FROM employees x WHERE x.department_id = e.department_id);
+
+Derived table (subquery in FROM) must have an alias:
+SELECT t.department_id, t.avg_salary FROM (SELECT department_id, AVG(salary) AS avg_salary FROM employees GROUP BY department_id) AS t WHERE t.avg_salary > 60000;
+
+CTEs use WITH to name an intermediate result. They are easier to read than nested subqueries. MySQL 8 supports them.
+WITH dept_avg AS (SELECT department_id, AVG(salary) AS avg_salary FROM employees GROUP BY department_id)
+SELECT e.employee_name, e.salary, d.avg_salary FROM employees e JOIN dept_avg d ON d.department_id = e.department_id WHERE e.salary > d.avg_salary;
+
+Only read-only SELECT statements may appear inside CTEs for this assistant.
+Set operations: UNION removes duplicates, UNION ALL keeps them; both queries must return the same number of compatible columns.

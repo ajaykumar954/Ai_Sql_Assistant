@@ -1,0 +1,455 @@
+{
+  "source": "SQLite copy of database/sample_data.sql",
+  "results": [
+    {
+      "id": "q01",
+      "question": "List all department names.",
+      "expected_sql": "SELECT department_name FROM departments",
+      "columns": [
+        "department_name"
+      ],
+      "row_count": 6,
+      "first_rows": [
+        [
+          "Finance"
+        ],
+        [
+          "Human Resources"
+        ],
+        [
+          "IT"
+        ],
+        [
+          "Marketing"
+        ],
+        [
+          "Operations"
+        ]
+      ]
+    },
+    {
+      "id": "q02",
+      "question": "Show employees who earn more than 100000.",
+      "expected_sql": "SELECT employee_name, salary FROM employees WHERE salary > 100000",
+      "columns": [
+        "employee_name",
+        "salary"
+      ],
+      "row_count": 1,
+      "first_rows": [
+        [
+          "Aarav Gupta",
+          134100
+        ]
+      ]
+    },
+    {
+      "id": "q03",
+      "question": "Find the top 5 highest-paid employees in the IT department.",
+      "expected_sql": "SELECT e.employee_name, e.salary FROM employees e JOIN departments d ON e.department_id = d.department_id WHERE d.department_name = 'IT' ORDER BY e.salary DESC LIMIT 5",
+      "columns": [
+        "employee_name",
+        "salary"
+      ],
+      "row_count": 5,
+      "first_rows": [
+        [
+          "Aarav Gupta",
+          134100
+        ],
+        [
+          "Vikram Reddy",
+          83000
+        ],
+        [
+          "Meera Sharma",
+          82000
+        ],
+        [
+          "Rohan Reddy",
+          77100
+        ],
+        [
+          "Sneha Sharma",
+          72300
+        ]
+      ]
+    },
+    {
+      "id": "q04",
+      "question": "How many employees are in each department?",
+      "expected_sql": "SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id GROUP BY d.department_name",
+      "columns": [
+        "department_name",
+        "employee_count"
+      ],
+      "row_count": 6,
+      "first_rows": [
+        [
+          "Finance",
+          4
+        ],
+        [
+          "Human Resources",
+          3
+        ],
+        [
+          "IT",
+          8
+        ],
+        [
+          "Marketing",
+          3
+        ],
+        [
+          "Operations",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "q05",
+      "question": "What is the average salary in each department?",
+      "expected_sql": "SELECT d.department_name, AVG(e.salary) AS average_salary FROM employees e JOIN departments d ON e.department_id = d.department_id GROUP BY d.department_name",
+      "columns": [
+        "department_name",
+        "average_salary"
+      ],
+      "row_count": 6,
+      "first_rows": [
+        [
+          "Finance",
+          65325.0
+        ],
+        [
+          "Human Resources",
+          52466.67
+        ],
+        [
+          "IT",
+          78925.0
+        ],
+        [
+          "Marketing",
+          61966.67
+        ],
+        [
+          "Operations",
+          74100.0
+        ]
+      ]
+    },
+    {
+      "id": "q06",
+      "question": "What is the total budget of all projects?",
+      "expected_sql": "SELECT SUM(budget) AS total_budget FROM projects",
+      "columns": [
+        "total_budget"
+      ],
+      "row_count": 1,
+      "first_rows": [
+        [
+          2590000
+        ]
+      ]
+    },
+    {
+      "id": "q07",
+      "question": "Which employees work on the CRM Rollout project?",
+      "expected_sql": "SELECT e.employee_name FROM employees e JOIN employee_projects ep ON ep.employee_id = e.employee_id JOIN projects p ON p.project_id = ep.project_id WHERE p.project_name = 'CRM Rollout'",
+      "columns": [
+        "employee_name"
+      ],
+      "row_count": 5,
+      "first_rows": [
+        [
+          "Karthik Kapoor"
+        ],
+        [
+          "Arjun Nair"
+        ],
+        [
+          "Sanjay Rao"
+        ],
+        [
+          "Lakshmi Reddy"
+        ],
+        [
+          "Tanvi Reddy"
+        ]
+      ]
+    },
+    {
+      "id": "q08",
+      "question": "Which employees earn more than the company average salary?",
+      "expected_sql": "SELECT employee_name, salary FROM employees WHERE salary > (SELECT AVG(salary) FROM employees)",
+      "columns": [
+        "employee_name",
+        "salary"
+      ],
+      "row_count": 10,
+      "first_rows": [
+        [
+          "Sneha Sharma",
+          72300
+        ],
+        [
+          "Divya Reddy",
+          73500
+        ],
+        [
+          "Rohan Reddy",
+          77100
+        ],
+        [
+          "Meera Sharma",
+          82000
+        ],
+        [
+          "Vikram Reddy",
+          83000
+        ]
+      ]
+    },
+    {
+      "id": "q09",
+      "question": "Who is the highest-paid employee in each department?",
+      "expected_sql": "SELECT department_id, employee_name, salary FROM (SELECT department_id, employee_name, salary, ROW_NUMBER() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rn FROM employees) ranked WHERE rn = 1",
+      "columns": [
+        "department_id",
+        "employee_name",
+        "salary"
+      ],
+      "row_count": 6,
+      "first_rows": [
+        [
+          1,
+          "Aarav Gupta",
+          134100
+        ],
+        [
+          2,
+          "Divya Reddy",
+          73500
+        ],
+        [
+          3,
+          "Kavya Iyer",
+          99600
+        ],
+        [
+          4,
+          "Pooja Gupta",
+          84800
+        ],
+        [
+          5,
+          "Sanjay Rao",
+          91500
+        ]
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "Which departments have more than 3 employees?",
+      "expected_sql": "SELECT d.department_name, COUNT(*) AS employee_count FROM employees e JOIN departments d ON e.department_id = d.department_id GROUP BY d.department_name HAVING COUNT(*) > 3",
+      "columns": [
+        "department_name",
+        "employee_count"
+      ],
+      "row_count": 3,
+      "first_rows": [
+        [
+          "Finance",
+          4
+        ],
+        [
+          "IT",
+          8
+        ],
+        [
+          "Sales",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "q11",
+      "question": "List employees hired on or after 2022-01-01, newest first.",
+      "expected_sql": "SELECT employee_name, hire_date FROM employees WHERE hire_date >= '2022-01-01' ORDER BY hire_date DESC",
+      "columns": [
+        "employee_name",
+        "hire_date"
+      ],
+      "row_count": 9,
+      "first_rows": [
+        [
+          "Ishita Menon",
+          "2024-03-06"
+        ],
+        [
+          "Divya Reddy",
+          "2023-08-25"
+        ],
+        [
+          "Naveen Patel",
+          "2023-06-30"
+        ],
+        [
+          "Rahul Patel",
+          "2023-03-01"
+        ],
+        [
+          "Sneha Sharma",
+          "2023-01-27"
+        ]
+      ]
+    },
+    {
+      "id": "q12",
+      "question": "For each active project, how many employees are assigned?",
+      "expected_sql": "SELECT p.project_name, COUNT(ep.employee_id) AS team_size FROM projects p LEFT JOIN employee_projects ep ON ep.project_id = p.project_id WHERE p.status = 'Active' GROUP BY p.project_id, p.project_name",
+      "columns": [
+        "project_name",
+        "team_size"
+      ],
+      "row_count": 5,
+      "first_rows": [
+        [
+          "Customer Portal Revamp",
+          6
+        ],
+        [
+          "Employee Onboarding Automation",
+          3
+        ],
+        [
+          "Budget Forecasting Tool",
+          3
+        ],
+        [
+          "Regional Sales Expansion",
+          6
+        ],
+        [
+          "Warehouse Optimization",
+          4
+        ]
+      ]
+    },
+    {
+      "id": "q13",
+      "question": "Show each employee together with the name of their manager.",
+      "expected_sql": "SELECT e.employee_name, m.employee_name AS manager_name FROM employees e LEFT JOIN employees m ON e.manager_id = m.employee_id",
+      "columns": [
+        "employee_name",
+        "manager_name"
+      ],
+      "row_count": 24,
+      "first_rows": [
+        [
+          "Aarav Gupta",
+          null
+        ],
+        [
+          "Priya Kapoor",
+          "Aarav Gupta"
+        ],
+        [
+          "Rohan Reddy",
+          "Aarav Gupta"
+        ],
+        [
+          "Ananya Iyer",
+          "Aarav Gupta"
+        ],
+        [
+          "Vikram Reddy",
+          "Aarav Gupta"
+        ]
+      ]
+    },
+    {
+      "id": "q14",
+      "question": "Who has the highest salary and what is it?",
+      "expected_sql": "SELECT employee_name, salary FROM employees ORDER BY salary DESC LIMIT 1",
+      "columns": [
+        "employee_name",
+        "salary"
+      ],
+      "row_count": 1,
+      "first_rows": [
+        [
+          "Aarav Gupta",
+          134100
+        ]
+      ]
+    },
+    {
+      "id": "q15",
+      "question": "How many projects exist for each status?",
+      "expected_sql": "SELECT status, COUNT(*) AS project_count FROM projects GROUP BY status",
+      "columns": [
+        "status",
+        "project_count"
+      ],
+      "row_count": 3,
+      "first_rows": [
+        [
+          "Active",
+          5
+        ],
+        [
+          "Completed",
+          4
+        ],
+        [
+          "Planned",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "q16",
+      "question": "Which employees have more than one salary record?",
+      "expected_sql": "SELECT e.employee_name, COUNT(s.salary_id) AS records FROM employees e JOIN salaries s ON s.employee_id = e.employee_id GROUP BY e.employee_id, e.employee_name HAVING COUNT(s.salary_id) > 1",
+      "columns": [
+        "employee_name",
+        "records"
+      ],
+      "row_count": 13,
+      "first_rows": [
+        [
+          "Aarav Gupta",
+          2
+        ],
+        [
+          "Rohan Reddy",
+          2
+        ],
+        [
+          "Ananya Iyer",
+          2
+        ],
+        [
+          "Vikram Reddy",
+          2
+        ],
+        [
+          "Karthik Kapoor",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "q17",
+      "question": "Show me the best ones.",
+      "expect_clarification": true
+    },
+    {
+      "id": "q18",
+      "question": "Show all customer orders from last month.",
+      "expect_clarification": true
+    }
+  ]
+}

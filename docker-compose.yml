@@ -1,0 +1,62 @@
+# Ollama is NOT bundled: run it on the host (ollama serve) and the backend reaches it via host.docker.internal.
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      READONLY_DB_USER: ${READONLY_DB_USER:-sql_assistant_ro}
+      READONLY_DB_PASSWORD: ${READONLY_DB_PASSWORD:?set READONLY_DB_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/sample_data.sql:/docker-entrypoint-initdb.d/02_sample_data.sql:ro
+      - ./database/docker-init-readonly.sh:/docker-entrypoint-initdb.d/03_readonly_user.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      AUTO_CONNECT: "true"
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: ${READONLY_DB_USER:-sql_assistant_ro}
+      DB_PASSWORD: ${READONLY_DB_PASSWORD}
+      DB_NAME: company_db
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      CHROMA_DIR: /app/storage/chroma
+      UPLOAD_DIR: /app/storage/uploads
+      HISTORY_DB_PATH: /app/storage/history.sqlite3
+      DOCUMENTS_DIR: /app/documents
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - app_storage:/app/storage
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  mysql_data:
+  app_storage:

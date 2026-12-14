@@ -1,0 +1,22 @@
+MySQL query optimization guide
+
+Use EXPLAIN before a query to see the execution plan. Important columns: type (access method), key (index used), rows (estimated rows examined), Extra (warnings).
+Access types from best to worst: const, eq_ref, ref, range, index, ALL. ALL means a full table scan.
+Extra values to watch: Using filesort (sorting without an index), Using temporary (temporary table), Using join buffer (no usable join index).
+
+Indexing rules:
+Index columns used in WHERE, JOIN ... ON and ORDER BY. Primary keys and foreign keys are indexed automatically in InnoDB.
+A composite index (a, b) helps filters on a, or on a and b, but not on b alone (leftmost prefix rule).
+Put equality columns first, then the range column.
+
+Write sargable conditions so indexes can be used:
+Bad: WHERE YEAR(hire_date) = 2023. Good: WHERE hire_date >= '2023-01-01' AND hire_date < '2024-01-01'.
+Bad: WHERE LOWER(email) = 'x'. Good: compare the raw column (the default collation is case-insensitive).
+Bad: LIKE '%text'. A leading wildcard cannot use an index. Use LIKE 'text%' or a FULLTEXT index.
+
+Avoid SELECT *; select only the needed columns. Add LIMIT when you need the top rows.
+Prefer JOIN or EXISTS over IN (subquery) for large tables. Avoid OR across different columns; consider UNION ALL.
+Join only the tables needed. Filter early so fewer rows reach the join.
+COUNT(*) is as fast as COUNT(1). Use pagination (LIMIT with an indexed ORDER BY) for large results.
+Avoid functions on indexed columns in JOIN conditions. Make sure joined columns have the same data type.
+Optimizer suggestions must be reviewed by a person; never apply schema changes automatically.

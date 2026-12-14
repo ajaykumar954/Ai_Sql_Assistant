@@ -1,0 +1,18 @@
+# database: company_db
+Question: Find the top 5 highest-paid employees in the IT department.
+SQL: SELECT e.employee_name, e.salary FROM employees e JOIN departments d ON e.department_id = d.department_id WHERE d.department_name = 'IT' ORDER BY e.salary DESC LIMIT 5;
+
+Question: How many employees are in each department?
+SQL: SELECT d.department_name, COUNT(e.employee_id) AS employee_count FROM departments d LEFT JOIN employees e ON e.department_id = d.department_id GROUP BY d.department_name ORDER BY employee_count DESC;
+
+Question: What is the average salary per department?
+SQL: SELECT d.department_name, ROUND(AVG(e.salary), 2) AS average_salary FROM employees e JOIN departments d ON e.department_id = d.department_id GROUP BY d.department_name;
+
+Question: List active projects with the number of employees assigned.
+SQL: SELECT p.project_name, COUNT(ep.employee_id) AS team_size FROM projects p LEFT JOIN employee_projects ep ON ep.project_id = p.project_id WHERE p.status = 'Active' GROUP BY p.project_id, p.project_name;
+
+Question: Which employees earn more than the average salary of their department?
+SQL: SELECT e.employee_name, e.salary FROM employees e WHERE e.salary > (SELECT AVG(x.salary) FROM employees x WHERE x.department_id = e.department_id);
+
+Question: Show each employee with their manager's name.
+SQL: SELECT e.employee_name, m.employee_name AS manager_name FROM employees e LEFT JOIN employees m ON e.manager_id = m.employee_id;
